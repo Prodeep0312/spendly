@@ -253,5 +253,5 @@ Use Claude Code as a capable assistant—not an unchecked autopilot: provide rel
 3. [Slash Commands in Claude Code](https://youtu.be/eW9FADWxS1k)
 4. [Making Code Changes using Claude Code](https://youtu.be/-Lt-ntUDj-g)
 5. [Context Window Management in Claude Code](https://youtu.be/lN5tLx2_7HQ)
-6. [Claude.md | Claude Code — The Most Important File](https://youtu.be/QzA12C5NsjU) — full video
-7. [Spec-Driven Development in Claude Code](https://youtu.be/AjKFApDdffA) — full video
+6. [Claude.md | Claude Code — The Most Important File](https://youtu.be/QzA12C5NsjU)
+7. [Spec-Driven Development in Claude Code](https://youtu.be/AjKFApDdffA)
