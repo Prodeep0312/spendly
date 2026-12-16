@@ -1,6 +1,6 @@
 # Claude Code: Learning Sheet
 
-## Key Concepts from Videos 1–6
+## Key Concepts from Videos 1–7
 
 **A concise guide to using Claude Code for structured, AI-assisted software development.**  
 Based on CampusX’s *Agentic Coding using Claude Code* playlist.
@@ -127,6 +127,7 @@ Claude Code may **auto-compact** as the context fills, using the reserved capaci
 
 ### 6. Project Guidance with `CLAUDE.md`
 
+
 #### Why `CLAUDE.md` matters
 
 - Language models do not remember past sessions. Without project guidance, you may need to re-explain the project, architecture, libraries, conventions, and workflows each time; omissions can lead to inconsistent changes.
@@ -153,13 +154,93 @@ The `.claude/` folder is Claude Code’s configuration “toolbox.” It can hol
 | Project `.claude/` | Applies to one repository; can contain team-shared project settings, commands, skills, and agents. Commit shared configuration when appropriate. |
 | Home `~/.claude/` | Applies across projects for that user; stores personal defaults and reusable tools. It stays on that machine and is not shared with teammates. |
 
-The video also distinguishes these three instruction-file types:
+The video covers these instruction-file scopes:
 
-1. **Project `CLAUDE.md`** — project-wide guidance, typically kept in the repository; it can also live in the project’s `.claude/` folder.
-2. **Project `CLAUDE.local.md`** — personal guidance for that project. The video says it is automatically Git-ignored, so it is not committed or shared.
+1. **Project `CLAUDE.md`** — shared project guidance, usually in the repository root. The video says putting it in the project’s `.claude/` folder behaves the same.
+2. **Project `CLAUDE.local.md`** — private, project-specific guidance. The video says it is automatically Git-ignored, so it is not committed or shared.
 3. **User-level `~/.claude/CLAUDE.md`** — personal defaults, such as preferred tools, coding style, or general working habits, applied across projects.
 
 Use the project file for shared conventions, the local file for private project preferences, and the home-level file for preferences that apply everywhere.
+
+#### Folder-specific guidance for large projects
+
+- A subfolder can have its own `CLAUDE.md` for area-specific context, such as frontend, backend, or database conventions. The video explains that this guidance is used when Claude works in that area, rather than loaded for every task.
+- Keep the root file concise and split topic-specific guidance into `.claude/rules/` files (for example, coding style, testing, security, or API conventions). The video describes relevant rule files as being brought in when needed.
+- You can also organize details in separate files and reference/import them from the main guidance instead of keeping everything in one long file.
+- These approaches reduce repeated or irrelevant context and make the guidance easier to maintain.
+
+#### Keeping guidance effective
+
+- Start with `/init`, then remove generated details that are unnecessary or not useful. Commit shared project guidance and configuration with the project.
+- Keep `CLAUDE.md` focused on rules that apply broadly to the project. Mark an instruction as **important** only when it is truly critical.
+- The presenter recommends keeping the file under about **200 lines**; treat this as a rule of thumb, not a hard product limit. For each line, ask whether removing it could cause Claude to make a mistake. If not, consider removing it.
+- Treat the file as a living document: update it as features are added, remove outdated guidance, and periodically review it for drift.
+- If Claude repeatedly makes the same mistake, correct it and codify the rule in the appropriate guidance file rather than repeating the correction in every session.
+
+#### Auto memory and `/memory`
+
+- **Auto memory** lets Claude save useful project learnings, patterns, and preferences as work progresses, then reuse them in later sessions. The video’s example remembers that the project uses INR rather than USD.
+- The video shows project memory under `~/.claude/projects/<project>/memory/`, with a `MEMORY.md` file. It says only the first **200 lines** are loaded in a new session, so manage the file if it grows.
+- `/memory` opens memory options for viewing or editing project and user guidance, or opening the auto-memory folder. You can also ask Claude to update its memory with useful decisions from a completed session; the presenter says this is usually automatic.
+- `CLAUDE.md` and auto memory both provide persistent context, but people curate `CLAUDE.md` while Claude primarily maintains auto memory. Review both so stale or incorrect notes do not carry forward.
+
+### 7. Spec-Driven Development (SDD)
+
+#### Vibe coding vs. SDD
+
+- **Vibe coding**: describe an idea conversationally, let an AI coding tool build it, then iterate with feedback. It is quick and approachable, but can leave important decisions to the AI and produce results that differ from expectations.
+- **Spec-driven development (SDD)**: write and review a detailed specification before coding. It captures the key decisions and serves as the shared source of truth for what the feature should do, keeping the developer in control and guiding the AI toward a more predictable result.
+
+#### What belongs in a spec sheet?
+
+An ideal feature spec briefly covers:
+
+1. **Problem statement** — why the feature is needed.
+2. **Functional requirements** — what it must do.
+3. **Input and expected output** — user actions and resulting behavior.
+4. **Constraints** — performance, device/layout, and other limits.
+5. **Edge cases and handling** — empty, failed, or unusual scenarios.
+6. **Acceptance criteria** — observable conditions that define completion.
+
+#### Example spec: Chat History Sidebar
+
+| Section | What it says |
+|---|---|
+| **Problem** | Users create multiple chats but have no easy way to revisit or continue past conversations. |
+| **Feature** | Add a sidebar listing past chats with short, readable titles generated from each chat’s first message. |
+| **Interaction / behavior** | Selecting a chat loads that conversation in the main chat area. |
+| **Constraints** | Sidebar loads within about one second, works on standard laptop screens, keeps titles concise, and handles a reasonable number of chats smoothly. |
+| **Edge cases** | Show an empty-state message when there are no chats; show an error if a chat cannot load; truncate long first messages when generating titles. |
+| **Acceptance criteria** | Users can see past chats, identify them by title, select one to reopen it, and receive appropriate empty/error states. |
+
+#### SDD workflow
+
+1. **Write and review the spec.** Keep it focused on the product need and expected behavior.
+2. **Create and review a technical design plan.** Translate the approved spec into an implementation approach: objective, technology stack, high-level frontend/backend/database architecture, data model, key technical decisions, functional flows, and relevant APIs. Examples in the video include React, FastAPI, and a relational database; choose technologies to fit the project.
+3. **Break the plan into tasks.** For the sidebar example, work through data/models, backend endpoints, frontend UI, then integration. Tasks can be assigned or tracked separately.
+4. **Implement and validate.** Build from the reviewed plan, then check the result against the spec’s acceptance criteria. Tests can help verify requirements.
+
+Keep the product spec separate from the technical design: the spec explains **why and what**, while the design explains **how**. This lets one technology-independent spec support different implementation plans if the tech stack changes.
+
+#### Using SDD with Claude Code
+
+- Claude can draft the spec from a feature request (the presenter describes a future custom slash command), but the developer still reviews and approves it.
+- Claude can help turn the spec into a technical plan (the video points to Plan Mode), create implementation tasks, and assist with coding and tests. Review the plan and generated work at each stage.
+- The process is iterative with human checkpoints: **spec → review → technical plan → review → tasks → code → validate against spec**.
+
+#### SDD vs. vibe coding: trade-offs and fit
+
+| Aspect | Vibe coding | Spec-driven development |
+|---|---|---|
+| Starting point and decisions | Rough idea or prompt; the AI fills gaps. | Written requirements; the developer defines decisions and expected behavior. |
+| Control and speed | Faster to start, with less developer control. | More planning up front; greater control and traceability. |
+| Results and debugging | Can be unpredictable; large generated changes may be hard to understand. Debug by describing problems and iterating. | Aims for more consistent results; compare behavior with the spec to find gaps. It can still fail through over-engineering, so review scope and implementation. |
+| Best fit | Prototypes, exploration, and small side projects. | Serious or production-oriented systems where requirements, maintainability, and predictable behavior matter. |
+| Skills | Useful even when the user has limited coding knowledge. | Requires enough programming and technology knowledge to write and review the spec and guide the AI. |
+
+#### Feature branch and GitHub workflow
+
+The playlist’s planned workflow is to start from the latest code, create a dedicated feature branch, and do the full SDD cycle there. After implementation and validation, commit and push the changes, open a pull request, merge it after review, then remove the feature branch and return to the main branch.
 
 ## Main Takeaway
 
@@ -172,4 +253,5 @@ Use Claude Code as a capable assistant—not an unchecked autopilot: provide rel
 3. [Slash Commands in Claude Code](https://youtu.be/eW9FADWxS1k)
 4. [Making Code Changes using Claude Code](https://youtu.be/-Lt-ntUDj-g)
 5. [Context Window Management in Claude Code](https://youtu.be/lN5tLx2_7HQ)
-6. [Claude.md | Claude Code — The Most Important File](https://youtu.be/QzA12C5NsjU)
+6. [Claude.md | Claude Code — The Most Important File](https://youtu.be/QzA12C5NsjU) — full video
+7. [Spec-Driven Development in Claude Code](https://youtu.be/AjKFApDdffA) — full video
