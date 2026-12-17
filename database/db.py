@@ -10,7 +10,7 @@ import os
 import sqlite3
 from datetime import datetime
 
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 
 # Project root = parent of this file's directory (database/), so the DB path is
 # the same regardless of the current working directory.
@@ -97,5 +97,42 @@ def seed_db():
             expenses,
         )
         conn.commit()
+    finally:
+        conn.close()
+
+
+def get_user_by_email(email):
+    """Return the users row for *email*, or None if no such user exists."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT * FROM users WHERE email = ?", (email,)
+        ).fetchone()
+    finally:
+        conn.close()
+
+
+def create_user(name, email, password):
+    """Hash *password* and insert a new user row. Returns the new user's id.
+
+    Raises ValueError for empty/short inputs.
+    Lets sqlite3.IntegrityError propagate on duplicate email.
+    """
+    if not name or not name.strip():
+        raise ValueError("Name is required.")
+    if not email or not email.strip():
+        raise ValueError("Email is required.")
+    if not password or len(password) < 8:
+        raise ValueError("Password must be at least 8 characters.")
+
+    hashed = generate_password_hash(password)
+    conn = get_db()
+    try:
+        cur = conn.execute(
+            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+            (name.strip(), email.strip().lower(), hashed),
+        )
+        conn.commit()
+        return cur.lastrowid
     finally:
         conn.close()
