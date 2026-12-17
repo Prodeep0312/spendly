@@ -1,6 +1,6 @@
 # Claude Code: Learning Sheet
 
-## Key Concepts from Videos 1–8
+## Key Concepts from Videos 1–10
 
 **A concise guide to using Claude Code for structured, AI-assisted software development.**  
 Based on CampusX’s *Agentic Coding using Claude Code* playlist.
@@ -276,6 +276,68 @@ Start from the latest code and create a dedicated feature branch. Do the full SD
 
 The video’s short sequence is: **feature branch → spec → reviewed plan → implementation → validation → commit/push → PR → merge → update local main → delete feature branch**.
 
+### 9. Custom Slash Commands and a Repeatable Feature Workflow
+
+#### Why and where to use custom slash commands
+
+- A custom slash command is a saved, reusable prompt for a workflow you repeat. It helps avoid retyping instructions and makes a process more consistent; it does not replace reviewing the result.
+- The video stores commands as Markdown instructions in a commands folder. Project-scoped commands are available in that project and can be shared with the team; user-scoped commands are personal and reusable across projects.
+- Give each command a clear purpose, useful description, expected inputs, detailed steps, and only the tool access it needs. Test it on a safe development database and review any proposed writes. Folder conventions, permissions, and refresh behavior can vary by Claude Code version.
+
+#### Seeding development data
+
+- **`/seed-user`** creates one realistic demo user in the users table. The command should first understand the project’s database schema and helper functions, avoid duplicate email addresses, use the project’s password-hashing behavior, and report the created user without exposing sensitive data.
+- The expense-seeding command adds realistic sample expenses for a specified user. The example accepts the user identifier, how many expenses to add, and a lookback period in months, then spreads dates across that period.
+- Validate the requested inputs and confirm that the user exists before inserting expenses. After running either seeding workflow, inspect the database or app to verify the result. Use these commands for development/demo data, not production records.
+
+#### Generating a spec with `/create-spec`
+
+- The video’s **`/create-spec`** command takes a feature number and name, then researches the project before drafting a spec. It reads the project guidance, relevant application and database files, and existing specs so the new feature fits the architecture and numbering.
+- It checks whether the feature is already covered or complete, derives a consistent title/slug, and asks for clarification rather than guessing when key input is missing. The generated spec is saved in the project’s specs folder.
+- Treat the generated document as a draft: review its scope, user behavior, constraints, edge cases, and acceptance criteria, and correct it before implementation.
+
+#### From generated spec to merged feature
+
+1. Keep the reusable command definitions available on the current main branch. Create a dedicated feature branch from the latest main before starting feature work.
+2. Run **`/create-spec`** on that feature branch with the next feature number and feature name. Review the generated spec and make any needed corrections.
+3. Switch Claude Code to Plan Mode. Ask it to read the generated spec and relevant project files, produce a detailed implementation plan, and not write code while planning. Review the plan before approving implementation.
+4. Implement the approved plan, inspect the changes, run the app/tests, and verify the feature against the spec’s acceptance criteria. Fix gaps before committing.
+5. Commit and push the feature branch, then open a PR with main as its base. Review the changes and checks, resolve any conflicts, and merge the PR.
+6. Delete the merged remote feature branch if offered. Switch the local checkout to main and pull the latest remote main so it contains the merge; then delete the local feature branch.
+
+The sequence is: **reusable commands → feature branch → generated/reviewed spec → reviewed plan → implementation and validation → PR and merge → update main → remove feature branch**.
+
+### 10. Claude Code Skills
+
+#### Why skills are useful
+
+- Claude and other general-purpose models can reason and create across many areas, but they do not automatically know a particular company’s standards, preferred process, or domain-specific details.
+- Repeating a long prompt for every task is error-prone and can consume context even when the instructions are irrelevant. A skill packages reusable specialist guidance, related resources, and optional tools in a format that can be shared and improved.
+- Skills are most useful for specialized workflows that recur. They can also be combined into a larger workflow, such as reading a PDF, extracting its tables, then creating a presentation.
+
+#### General ability vs. a company-specific PPT skill
+
+- A general model may know how to structure slides and use charts, but it will not necessarily know a company’s brand, approved fonts and colors, management’s preferred style, or when to use a chart, table, or visual.
+- A company’s presentation skill can capture those rules, reusable templates, and design references. When a presentation task matches the skill’s description, Claude can apply that specialized guidance rather than guessing from generic presentation conventions.
+- The same idea applies to other work, such as following a company’s UI design system or a team’s data-analysis standards.
+
+#### What a skill is and how it is organized
+
+- A skill is a folder containing a required **SKILL.md** file and, when needed, supporting resources. The video presents two common scopes: project skills under the project’s **.claude/skills/** folder, which can be shared with the team, and personal skills under **~/.claude/skills/**, which are available across that user’s projects.
+- Each skill has its own folder. It contains **SKILL.md** and may also contain organized reference documents, scripts, templates, or other assets. Keep supporting material near the skill that uses it.
+- The top of **SKILL.md** has YAML front matter with a skill name and a clear description. The name identifies the skill; the description tells Claude what the skill does and when it is relevant, helping it select the right skill.
+- The Markdown body contains the actual workflow: task-specific instructions, standards, decision rules, expected inputs and outputs, pitfalls, and validation steps. It can link to supporting files using relative references instead of putting every detail into the main file.
+- Keep the main instructions focused and make resource links clear. A reference, script, or template is useful only if the skill explains when and how to use it.
+
+#### Progressive disclosure: load information when it is needed
+
+1. **Skill discovery:** concise metadata—especially the name and description—lets Claude know what skills are available without loading every detailed instruction.
+2. **Skill activation:** when the user’s request matches a skill, Claude loads that skill’s SKILL.md instructions.
+3. **Supporting resources:** the skill can direct Claude to load a particular reference, template, or script only when the task needs it.
+
+This staged loading keeps large instructions and resources out of the active context until they are relevant, while still making specialized guidance available on demand.
+
+
 ## Main Takeaway
 
 Use Claude Code as a capable assistant—not an unchecked autopilot: provide relevant context, make requests precise, review its work, and verify changes before sharing them.
@@ -290,3 +352,5 @@ Use Claude Code as a capable assistant—not an unchecked autopilot: provide rel
 6. [Claude.md | Claude Code — The Most Important File](https://youtu.be/QzA12C5NsjU)
 7. [Spec-Driven Development in Claude Code](https://youtu.be/AjKFApDdffA)
 8. [Plan Mode in Claude Code | Ultraplan Mode in Claude Code](https://www.youtube.com/watch?v=yz-7Oczvg34)
+9. [Claude Code Custom Slash Commands | Stop Repeating Prompts](https://www.youtube.com/watch?v=ep2P9hvmvzY)
+10. [Claude Code Skills: Full Guide](https://www.youtube.com/watch?v=JN7QCdvJwwM)
