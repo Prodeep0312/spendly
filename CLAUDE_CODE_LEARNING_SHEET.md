@@ -1,6 +1,6 @@
 # Claude Code: Learning Sheet
 
-## Key Concepts from Videos 1–7
+## Key Concepts from Videos 1–8
 
 **A concise guide to using Claude Code for structured, AI-assisted software development.**  
 Based on CampusX’s *Agentic Coding using Claude Code* playlist.
@@ -240,7 +240,41 @@ Keep the product spec separate from the technical design: the spec explains **wh
 
 #### Feature branch and GitHub workflow
 
-The playlist’s planned workflow is to start from the latest code, create a dedicated feature branch, and do the full SDD cycle there. After implementation and validation, commit and push the changes, open a pull request, merge it after review, then remove the feature branch and return to the main branch.
+Start from the latest code and create a dedicated feature branch. Do the full SDD cycle on that branch. After implementation and validation, commit and push the changes, open a pull request (PR), merge it after review, then remove the feature branch and return to the updated main branch. The next video demonstrates this workflow in detail.
+
+### 8. Plan Mode, Extended Thinking, and Ultraplan
+
+#### From a spec to an implementation plan
+
+- The **spec** records the required behavior and constraints; the **implementation plan** translates those requirements into a technical sequence of changes based on the actual codebase.
+- In the video’s example, the spec describes the database schema, table columns and constraints, required database functions, files to update, implementation rules, and acceptance criteria. The plan then works out how to make those changes in the existing project.
+- Enter Plan Mode (the video demonstrates `Shift+Tab` twice or `/plan`; exact controls can vary by Claude Code version). Ask Claude to read the spec and relevant existing files, explore the codebase, and produce a detailed plan. You can ask it to save the plan to a project location such as `.claude/plans/`.
+- Plan Mode is intended for exploration and planning before coding: Claude reads the relevant project context and proposes changes without editing project files. Review the plan for missing requirements, unnecessary scope, file choices, and consistency with the project before approving implementation.
+- After approval, let Claude execute the plan, inspect the changes, run tests, and check each acceptance criterion against the spec. Iterate if anything is missing; a generated plan or a successful test run is not a substitute for human review.
+
+#### Extended thinking and effort level
+
+- **Extended thinking** gives Claude additional reasoning time before it responds. The video’s analogy is a scratchpad or whiteboard: reason through a complex task first, then present the result. The presenter recommends enabling it for planning because it can improve plan quality, while noting that it uses additional tokens.
+- **Effort level** controls how much reasoning effort Claude can spend. The video names **low, medium, high, and max** (and also mentions **auto**); higher effort can help with complicated, multi-file or architectural work, but can cost more and take longer. The video suggests medium-to-high for substantial planning and using max only for unusually difficult work.
+- Treat the exact controls and available levels as version/model-dependent. The video demonstrates `/config` for thinking mode and `/effort` for effort selection; check the current Claude Code interface and model support rather than assuming these commands or choices are unchanged.
+- Choosing a capable model also matters: the video recommends Opus for complex codebase exploration and planning, then a faster/lower-cost model such as Sonnet for implementation when appropriate. Balance expected quality against latency and usage cost.
+
+#### Ultraplan
+
+- **Ultraplan** (`/ultraplan` in the video) is presented as a remote/cloud planning workflow for especially complex features. Rather than building the plan only in the local terminal session, Claude Code for the web prepares it in a cloud environment, where you can review and edit it.
+- When satisfied, approve the plan and either send it back to the terminal for local implementation or continue with the available web workflow. Keep the same human review and spec-validation checkpoints as regular Plan Mode.
+- Use it when a feature needs unusually deep exploration or planning; for straightforward changes, regular Plan Mode is generally simpler. Availability, model details, and exact options may change over time.
+
+#### Feature branch: implement, merge, and clean up
+
+1. Update your local main branch from the remote, then create a feature branch from it (for example, `feature/database-setup`).
+2. On the feature branch, write/review the spec, generate and review the plan, implement, and validate against the spec and tests.
+3. Stage the intended changes, commit with a meaningful message, and push the feature branch to the remote.
+4. Open a PR with **main as the base** and the feature branch as the compare/head branch. Review the diff and checks, resolve any conflicts, then merge the PR.
+5. After merging, delete the **remote** feature branch in the PR interface if offered. Switch your local checkout to main and pull the latest remote main so it contains the merged work.
+6. Only then delete the **local** feature branch. This leaves your local main current and avoids losing unmerged work.
+
+The video’s short sequence is: **feature branch → spec → reviewed plan → implementation → validation → commit/push → PR → merge → update local main → delete feature branch**.
 
 ## Main Takeaway
 
@@ -255,3 +289,4 @@ Use Claude Code as a capable assistant—not an unchecked autopilot: provide rel
 5. [Context Window Management in Claude Code](https://youtu.be/lN5tLx2_7HQ)
 6. [Claude.md | Claude Code — The Most Important File](https://youtu.be/QzA12C5NsjU)
 7. [Spec-Driven Development in Claude Code](https://youtu.be/AjKFApDdffA)
+8. [Plan Mode in Claude Code | Ultraplan Mode in Claude Code](https://www.youtube.com/watch?v=yz-7Oczvg34)
