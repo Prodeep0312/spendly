@@ -1,0 +1,341 @@
+/* ------------------------------------------------------------------ */
+/* Profile page — additional CSS variables                             */
+/* Hex values ONLY appear in :root; every rule below uses var()        */
+/* ------------------------------------------------------------------ */
+
+:root {
+    /* Category colour pairs — light tint (bg) + darker tone (fg) */
+    /* Food and Transport reuse existing accent pairs from style.css  */
+    --cat-food-bg:          var(--accent-light);
+    --cat-food-fg:          var(--accent);
+    --cat-transport-bg:     var(--accent-2-light);
+    --cat-transport-fg:     var(--accent-2);
+    /* Bills intentionally matches accent-2 hue for warm-amber feel   */
+    --cat-bills-bg:         #fdf3e3;
+    --cat-bills-fg:         #c17f24;
+    --cat-health-bg:        #dbeffe;
+    --cat-health-fg:        #1e6fa5;
+    --cat-entertainment-bg: #ede9f8;
+    --cat-entertainment-fg: #6d4fc2;
+    --cat-shopping-bg:      #fce7f3;
+    --cat-shopping-fg:      #be185d;
+    --cat-other-bg:         var(--border-soft);
+    --cat-other-fg:         var(--ink-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Page shell                                                          */
+/* ------------------------------------------------------------------ */
+
+.profile-page {
+    padding: 3rem 2rem 5rem;
+}
+
+.profile-inner {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Section 1 — User info card                                          */
+/* ------------------------------------------------------------------ */
+
+.profile-user-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.profile-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.03em;
+}
+
+.profile-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.profile-name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--ink);
+    line-height: 1.1;
+}
+
+.profile-email {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.profile-since {
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.profile-email svg,
+.profile-since svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Section 2 — Summary stats                                           */
+/* ------------------------------------------------------------------ */
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.profile-stat-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.profile-stat-card svg {
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+}
+
+.stat-value {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    color: var(--ink);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sections 3 & 4 — shared card wrapper                               */
+/* ------------------------------------------------------------------ */
+
+.profile-section {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.profile-section-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.profile-section-title svg {
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Section 3 — Transaction history table                               */
+/* ------------------------------------------------------------------ */
+
+.profile-table-wrap {
+    overflow-x: auto;
+}
+
+.profile-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.profile-table th {
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 0 0.875rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.profile-table td {
+    padding: 0.875rem 0.875rem;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--ink-soft);
+    vertical-align: middle;
+}
+
+.profile-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.profile-table tbody tr:hover td {
+    background: var(--paper);
+}
+
+.profile-table .num-col {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.profile-date {
+    color: var(--ink-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ */
+/* Category badges                                                     */
+/* ------------------------------------------------------------------ */
+
+.category-badge {
+    display: inline-block;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.category-badge--food           { background: var(--cat-food-bg);          color: var(--cat-food-fg); }
+.category-badge--transport      { background: var(--cat-transport-bg);      color: var(--cat-transport-fg); }
+.category-badge--bills          { background: var(--cat-bills-bg);          color: var(--cat-bills-fg); }
+.category-badge--health         { background: var(--cat-health-bg);         color: var(--cat-health-fg); }
+.category-badge--entertainment  { background: var(--cat-entertainment-bg);  color: var(--cat-entertainment-fg); }
+.category-badge--shopping       { background: var(--cat-shopping-bg);       color: var(--cat-shopping-fg); }
+.category-badge--other          { background: var(--cat-other-bg);          color: var(--cat-other-fg); }
+
+/* ------------------------------------------------------------------ */
+/* Section 4 — Category breakdown                                      */
+/* ------------------------------------------------------------------ */
+
+.profile-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.breakdown-row {
+    display: grid;
+    grid-template-columns: 130px 1fr 80px 44px;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.breakdown-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+}
+
+.breakdown-track {
+    height: 8px;
+    background: var(--border-soft);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+/* Width set to 0 by default; JS reads data-width attribute to set final value */
+.breakdown-bar {
+    height: 100%;
+    border-radius: 999px;
+    width: 0;
+    transition: width 0.6s ease;
+}
+
+.breakdown-bar--bills          { background: var(--cat-bills-fg); }
+.breakdown-bar--shopping       { background: var(--cat-shopping-fg); }
+.breakdown-bar--food           { background: var(--cat-food-fg); }
+.breakdown-bar--entertainment  { background: var(--cat-entertainment-fg); }
+.breakdown-bar--health         { background: var(--cat-health-fg); }
+.breakdown-bar--transport      { background: var(--cat-transport-fg); }
+.breakdown-bar--other          { background: var(--cat-other-fg); }
+
+.breakdown-total {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.breakdown-pct {
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    text-align: right;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 768px) {
+    .profile-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-user-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .profile-email,
+    .profile-since {
+        justify-content: center;
+    }
+
+    .breakdown-row {
+        grid-template-columns: 100px 1fr 70px 36px;
+        gap: 0.5rem;
+    }
+}

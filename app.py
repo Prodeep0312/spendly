@@ -41,7 +41,8 @@ def register():
         return render_template("register.html", error="An account with that email already exists.")
 
     session["user_id"] = user_id
-    return redirect(url_for("landing"))
+    session["user_name"] = name
+    return redirect(url_for("profile"))
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -62,7 +63,8 @@ def login():
         return render_template("login.html", error="Invalid email or password.")
 
     session["user_id"] = user["id"]
-    return redirect(url_for("landing"))
+    session["user_name"] = user["name"]
+    return redirect(url_for("profile"))
 
 
 # ------------------------------------------------------------------ #
@@ -82,12 +84,56 @@ def privacy():
 @app.route("/logout")
 def logout():
     session.pop("user_id", None)
+    session.pop("user_name", None)
     return redirect(url_for("landing"))
 
 
 @app.route("/profile")
 def profile():
-    return "Profile page — coming in Step 4"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    user = {
+        "name": "Demo User",
+        "email": "demo@spendly.com",
+        "member_since": "December 2026",
+        "initials": "DU",
+    }
+
+    stats = {
+        "total_spent": "₹400.34",
+        "transaction_count": 8,
+        "top_category": "Bills",
+    }
+
+    transactions = [
+        {"date": "Dec 22, 2026", "description": "Dinner out",          "category": "Food",          "amount": "₹27.60"},
+        {"date": "Dec 18, 2026", "description": "Misc expenses",        "category": "Other",         "amount": "₹12.30"},
+        {"date": "Dec 15, 2026", "description": "New headphones",       "category": "Shopping",      "amount": "₹89.99"},
+        {"date": "Dec 12, 2026", "description": "Cinema tickets",       "category": "Entertainment", "amount": "₹54.20"},
+        {"date": "Dec 09, 2026", "description": "Pharmacy",             "category": "Health",        "amount": "₹35.75"},
+        {"date": "Dec 06, 2026", "description": "Electricity bill",     "category": "Bills",         "amount": "₹120.00"},
+        {"date": "Dec 04, 2026", "description": "Metro card top-up",    "category": "Transport",     "amount": "₹18.00"},
+        {"date": "Dec 02, 2026", "description": "Groceries at market",  "category": "Food",          "amount": "₹42.50"},
+    ]
+
+    category_breakdown = [
+        {"category": "Bills",         "total": "₹120.00", "percentage": 30},
+        {"category": "Shopping",      "total": "₹89.99",  "percentage": 22},
+        {"category": "Food",          "total": "₹70.10",  "percentage": 18},
+        {"category": "Entertainment", "total": "₹54.20",  "percentage": 14},
+        {"category": "Health",        "total": "₹35.75",  "percentage": 9},
+        {"category": "Transport",     "total": "₹18.00",  "percentage": 5},
+        {"category": "Other",         "total": "₹12.30",  "percentage": 3},
+    ]
+
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        category_breakdown=category_breakdown,
+    )
 
 
 @app.route("/expenses/add")
