@@ -4,7 +4,7 @@ from datetime import datetime
 
 from flask import Flask, render_template, request, redirect, url_for, session
 
-from database.db import init_db, seed_db, create_user, get_user_by_email
+from database.db import init_db, seed_db, create_user, get_user_by_email, add_expense as insert_expense
 from database.queries import (
     get_user_profile,
     get_summary_stats,
@@ -153,9 +153,65 @@ def profile():
     )
 
 
-@app.route("/expenses/add")
+@app.route("/analytics")
+def analytics():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    return render_template("analytics.html")
+
+
+CATEGORIES = ["Food", "Transport", "Bills", "Health", "Entertainment", "Shopping", "Other"]
+
+
+@app.route("/expenses/add", methods=["GET", "POST"])
 def add_expense():
-    return "Add expense — coming in Step 7"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    if request.method == "GET":
+        return render_template("expense_add.html", categories=CATEGORIES)
+
+    # ---- POST: validate then insert ----
+    user_id = session["user_id"]
+
+    raw_amount   = request.form.get("amount",      "").strip()
+    raw_category = request.form.get("category",    "").strip()
+    raw_date     = request.form.get("date",        "").strip()
+    raw_desc     = request.form.get("description", "").strip()
+
+    description = raw_desc if raw_desc else None
+
+    def _form_error(msg):
+        return render_template(
+            "expense_add.html",
+            categories=CATEGORIES,
+            error=msg,
+            amount=raw_amount,
+            category=raw_category,
+            date=raw_date,
+            description=raw_desc,
+        )
+
+    # Amount: must be a positive float
+    try:
+        amount = float(raw_amount)
+        if amount <= 0:
+            raise ValueError
+    except (ValueError, TypeError):
+        return _form_error("Amount must be a number greater than 0.")
+
+    # Category: must be one of the seven fixed values
+    if raw_category not in CATEGORIES:
+        return _form_error("Please select a valid category.")
+
+    # Date: reuse existing _parse_date() helper
+    parsed_date = _parse_date(raw_date)
+    if parsed_date is None:
+        return _form_error("Please enter a valid date.")
+
+    insert_expense(user_id, amount, raw_category, parsed_date, description)
+    return redirect(url_for("profile"))
 
 
 @app.route("/expenses/<int:id>/edit")

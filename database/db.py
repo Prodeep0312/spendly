@@ -147,3 +147,26 @@ def create_user(name, email, password):
         return cur.lastrowid
     finally:
         conn.close()
+
+
+def add_expense(user_id, amount, category, date, description):
+    """Insert one expense row. Returns the new row's id.
+
+    Expects pre-validated arguments:
+        user_id     — int (from session)
+        amount      — float > 0
+        category    — str, one of the seven fixed categories
+        date        — str, YYYY-MM-DD
+        description — str or None
+    """
+    conn = get_db()
+    try:
+        cur = conn.execute(
+            "INSERT INTO expenses (user_id, amount, category, date, description) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (user_id, amount, category, date, description),
+        )
+        conn.commit()
+        return cur.lastrowid
+    finally:
+        conn.close()
