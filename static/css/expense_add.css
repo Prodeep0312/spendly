@@ -1,0 +1,24 @@
+/* ------------------------------------------------------------------ */
+/* Add Expense page — page-specific styles                             */
+/* Loaded after style.css via {% block head %} in expense_add.html    */
+/* All values use CSS variables — no hardcoded hex.                   */
+/* ------------------------------------------------------------------ */
+
+/* Slightly wider container for a 4-field form */
+.expense-container {
+    max-width: 480px;
+}
+
+/* <select> inherits form-input borders/padding but not pointer cursor */
+select.form-input {
+    cursor: pointer;
+    color: var(--ink);
+}
+
+/* "optional" hint text beside the description label */
+.field-optional {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--ink-faint);
+    margin-left: 0.25rem;
+}

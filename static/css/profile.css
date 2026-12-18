@@ -384,6 +384,11 @@
 /* Responsive                                                          */
 /* ------------------------------------------------------------------ */
 
+/* Add Expense shortcut in the user card */
+.profile-add-btn {
+    margin-left: auto;
+}
+
 @media (max-width: 768px) {
     .profile-stats {
         grid-template-columns: 1fr;
