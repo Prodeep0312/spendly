@@ -60,8 +60,19 @@
         <div class="profile-section">
             <h2 class="profile-section-title">
                 <i data-lucide="credit-card"></i>
-                Recent Transactions
+                {{ filter_label }}
             </h2>
+
+            <form method="get" action="{{ url_for('profile') }}" class="date-filter-form">
+                <label class="filter-label" for="filter-start">From</label>
+                <input type="date" id="filter-start" name="start" value="{{ start or '' }}">
+                <label class="filter-label" for="filter-end">To</label>
+                <input type="date" id="filter-end" name="end" value="{{ end or '' }}">
+                <button type="submit" class="filter-btn">Filter</button>
+                {% if start or end %}
+                    <a href="{{ url_for('profile') }}" class="clear-filter">Clear</a>
+                {% endif %}
+            </form>
 
             <div class="profile-table-wrap">
                 <table class="profile-table">

@@ -1,5 +1,6 @@
 import os
 import sqlite3
+from datetime import datetime
 
 from flask import Flask, render_template, request, redirect, url_for, session
 
@@ -11,6 +12,17 @@ from database.queries import (
     get_category_breakdown,
 )
 from werkzeug.security import check_password_hash
+
+
+def _parse_date(value):
+    """Return value if it is a valid YYYY-MM-DD string, otherwise None."""
+    if not value:
+        return None
+    try:
+        datetime.strptime(value, "%Y-%m-%d")
+        return value
+    except ValueError:
+        return None
 
 
 def _initials(name):
@@ -117,12 +129,27 @@ def profile():
     user = dict(user)
     user["initials"] = _initials(user["name"])
 
+    start = _parse_date(request.args.get("start"))
+    end   = _parse_date(request.args.get("end"))
+
+    if start and end:
+        s_dt = datetime.strptime(start, "%Y-%m-%d")
+        e_dt = datetime.strptime(end,   "%Y-%m-%d")
+        s_str = str(int(s_dt.strftime("%d"))) + " " + s_dt.strftime("%b")
+        e_str = str(int(e_dt.strftime("%d"))) + " " + e_dt.strftime("%b %Y")
+        filter_label = f"Transactions: {s_str} – {e_str}"
+    else:
+        filter_label = "Recent Transactions"
+
     return render_template(
         "profile.html",
         user=user,
-        stats=get_summary_stats(user_id),
-        transactions=get_recent_transactions(user_id),
-        category_breakdown=get_category_breakdown(user_id),
+        stats=get_summary_stats(user_id, start, end),
+        transactions=get_recent_transactions(user_id, start_date=start, end_date=end),
+        category_breakdown=get_category_breakdown(user_id, start, end),
+        start=start,
+        end=end,
+        filter_label=filter_label,
     )
 
 

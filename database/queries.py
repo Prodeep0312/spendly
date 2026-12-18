@@ -34,17 +34,27 @@ def get_user_profile(user_id):
     }
 
 
-def get_summary_stats(user_id):
+def get_summary_stats(user_id, start_date=None, end_date=None):
     """Return {total_spent, transaction_count, top_category} for a user.
 
     A user with no expenses returns zeros and an em-dash top category.
+    Optional start_date/end_date (YYYY-MM-DD strings) narrow the aggregation
+    to that date range.
     """
     conn = get_db()
     try:
+        base = "FROM expenses WHERE user_id = ?"
+        params = [user_id]
+        if start_date:
+            base += " AND date >= ?"
+            params.append(start_date)
+        if end_date:
+            base += " AND date <= ?"
+            params.append(end_date)
+
         row = conn.execute(
-            "SELECT COUNT(*) AS cnt, COALESCE(SUM(amount), 0) AS total "
-            "FROM expenses WHERE user_id = ?",
-            (user_id,),
+            f"SELECT COUNT(*) AS cnt, COALESCE(SUM(amount), 0) AS total {base}",
+            params,
         ).fetchone()
         cnt = row["cnt"]
         total = row["total"]
@@ -53,9 +63,9 @@ def get_summary_stats(user_id):
             return {"total_spent": 0, "transaction_count": 0, "top_category": "—"}
 
         top = conn.execute(
-            "SELECT category FROM expenses WHERE user_id = ? "
+            f"SELECT category {base} "
             "GROUP BY category ORDER BY SUM(amount) DESC, category ASC LIMIT 1",
-            (user_id,),
+            params,
         ).fetchone()
 
         return {
@@ -67,18 +77,35 @@ def get_summary_stats(user_id):
         conn.close()
 
 
-def get_recent_transactions(user_id, limit=10):
+def get_recent_transactions(user_id, limit=10, start_date=None, end_date=None):
     """Return a newest-first list of a user's transactions.
 
     Each item: {date, description, category, amount}. Empty user -> [].
+    When start_date/end_date are both None the most recent `limit` rows are
+    returned (original behaviour). When either date is supplied all matching
+    rows are returned with no LIMIT.
     """
     conn = get_db()
     try:
-        rows = conn.execute(
+        sql = (
             "SELECT date, description, category, amount FROM expenses "
-            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, limit),
-        ).fetchall()
+            "WHERE user_id = ?"
+        )
+        params = [user_id]
+
+        if start_date:
+            sql += " AND date >= ?"
+            params.append(start_date)
+        if end_date:
+            sql += " AND date <= ?"
+            params.append(end_date)
+
+        sql += " ORDER BY date DESC, id DESC"
+        if not start_date and not end_date:
+            sql += " LIMIT ?"
+            params.append(limit)
+
+        rows = conn.execute(sql, params).fetchall()
         return [
             {
                 "date": datetime.fromisoformat(row["date"]).strftime("%b %d, %Y"),
@@ -92,21 +119,31 @@ def get_recent_transactions(user_id, limit=10):
         conn.close()
 
 
-def get_category_breakdown(user_id):
+def get_category_breakdown(user_id, start_date=None, end_date=None):
     """Return a list of per-category spend, sorted by amount descending.
 
     Each item: {name, amount, pct}. pct values are integers that sum to
     exactly 100 — the largest category absorbs any rounding remainder.
+    Optional start_date/end_date narrow the aggregation to a date range.
     Empty user -> [].
     """
     conn = get_db()
     try:
-        rows = conn.execute(
+        sql = (
             "SELECT category, SUM(amount) AS total FROM expenses "
-            "WHERE user_id = ? GROUP BY category "
-            "ORDER BY total DESC, category ASC",
-            (user_id,),
-        ).fetchall()
+            "WHERE user_id = ?"
+        )
+        params = [user_id]
+
+        if start_date:
+            sql += " AND date >= ?"
+            params.append(start_date)
+        if end_date:
+            sql += " AND date <= ?"
+            params.append(end_date)
+
+        sql += " GROUP BY category ORDER BY total DESC, category ASC"
+        rows = conn.execute(sql, params).fetchall()
     finally:
         conn.close()
 
