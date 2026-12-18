@@ -1,6 +1,6 @@
 # Claude Code: Learning Sheet
 
-## Key Concepts from Videos 1–10
+## Key Concepts from Videos 1–11
 
 **A concise guide to using Claude Code for structured, AI-assisted software development.**  
 Based on CampusX’s *Agentic Coding using Claude Code* playlist.
@@ -337,6 +337,38 @@ The sequence is: **reusable commands → feature branch → generated/reviewed s
 
 This staged loading keeps large instructions and resources out of the active context until they are relevant, while still making specialized guidance available on demand.
 
+### 11. Claude Code Subagents
+
+#### Why use subagents?
+
+- LLMs are stateless: the conversation history and relevant project context must be provided again as work continues. On a large codebase, repeatedly carrying broad context can use tokens quickly, increase cost, and crowd the context window.
+- A subagent handles a focused task in its own context, then returns its findings or result to the main agent. This can keep the main conversation focused and is especially useful for research or analysis that would otherwise add lots of detail.
+- Subagents can specialize work and run independent tasks in parallel. They add value when the tasks are separable; parallel agents editing the same files can conflict, so divide work along clear boundaries.
+
+#### What they are and how they work
+
+- A subagent is a delegated assistant with its own task, context, and configured capabilities. The main agent assigns work, receives a concise result, and continues with that information.
+- Delegation can be **implicit** (Claude chooses an agent based on the request) or **explicit** (you ask Claude to use a particular agent).
+- Subagents are not a guarantee of lower cost: they create additional work/calls. Use them when context isolation, specialization, or parallel execution is worth it.
+
+#### Types and examples
+
+- **Built-in subagents:** the video highlights **Explore** for understanding a codebase, **Plan** for developing an implementation plan, and a **general-purpose** agent for read/write tasks.
+- **Custom subagents:** tailored to a project or recurring role, such as codebase researcher, implementer, code reviewer, test runner, security reviewer, or web researcher.
+- **Scope:** user-level agents are reusable across that user's projects; project-level agents are intended for the current project.
+- **Real-world workflows:** delegate codebase exploration before planning; use separate agents for review and testing; or split independent feature work among agents. The video demonstrates planning and parallel work on separate profile-page components, and notes that parallel edits to the same file are a poor fit.
+
+#### What can be configured for a custom subagent?
+
+- **Tools:** grant only what the role needs—for example, read/search tools for exploration, write tools for implementation, or web search for research.
+- **Instructions/system prompt:** define the agent's role, task boundaries, and expected approach.
+- **Model:** choose a model suited to that agent's work.
+- **Permissions and hooks:** control what it may do and which hooks apply.
+- **Skills:** decide which specialized skills it can use.
+- **How it is selected:** Claude may choose a suitable agent from its description, or you can request one explicitly.
+
+The video introduces these settings conceptually and defers the hands-on creation and detailed setup of custom agents to its follow-up video; it does not walk through a complete custom-agent configuration.
+
 
 ## Main Takeaway
 
@@ -354,3 +386,4 @@ Use Claude Code as a capable assistant—not an unchecked autopilot: provide rel
 8. [Plan Mode in Claude Code | Ultraplan Mode in Claude Code](https://www.youtube.com/watch?v=yz-7Oczvg34)
 9. [Claude Code Custom Slash Commands | Stop Repeating Prompts](https://www.youtube.com/watch?v=ep2P9hvmvzY)
 10. [Claude Code Skills: Full Guide](https://www.youtube.com/watch?v=JN7QCdvJwwM)
+11. [Claude SubAgents: Solve Context & Token Cost Problems](https://www.youtube.com/watch?v=aZCU_wTXwfo)
