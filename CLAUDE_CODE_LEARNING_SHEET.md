@@ -1,9 +1,9 @@
 # Claude Code: Learning Sheet
 
-## Key Concepts from Videos 1–13
+## Key Concepts and Workflows
 
 **A concise guide to using Claude Code for structured, AI-assisted software development.**  
-Based on CampusX’s *Agentic Coding using Claude Code* playlist.
+Use these notes as a practical reference; product controls and capabilities can change by version.
 
 ### 1. AI Coding Beyond “Vibe Coding”
 
@@ -42,9 +42,9 @@ git remote add origin <GitHub-repository-URL>
 git push -u origin main
 ```
 
-#### Slash Commands Covered in Video 3
+#### Useful built-in slash commands
 
-These are the built-in commands demonstrated or explained in the video. Names and behavior can vary between Claude Code versions.
+Common built-in commands include the following. Names and behavior can vary between Claude Code versions.
 
 | Command | Use / short example |
 |---|---|
@@ -64,20 +64,20 @@ These are the built-in commands demonstrated or explained in the video. Names an
 | `/theme` | Change the terminal interface appearance. |
 | `/voice` | Toggle voice mode; hold the space bar to speak when enabled. |
 
-#### Model Comparison from the Video
+#### Choosing a model
 
-| Model | Best fit in the video |
+| Model | Typical fit |
 |---|---|
 | **Opus** | Most capable and costly; use for complex problems, planning, and architecture. |
 | **Sonnet** | Balanced speed, quality, and cost; the everyday coding all-rounder. |
 | **Haiku** | Fastest and least costly; suited to simple, repetitive tasks. |
 
-The suggested workflow is to plan with Opus, then implement with Sonnet. Model names, pricing, and capabilities change over time.
+One possible workflow is to plan with a more capable model, then implement with a faster, lower-cost model when appropriate. Model names, pricing, and capabilities change over time.
 
 ### 3. Sessions and Slash Commands
 
 - **Sessions** keep conversation context organized; separate sessions can help keep different tasks focused.
-- **Slash commands** are shortcuts for common actions; the video focuses on built-in commands and introduces custom commands as reusable workflows.
+- **Slash commands** are shortcuts for common actions; custom commands can turn repeatable prompts into reusable workflows.
 - Custom workflows may run terminal actions, so permissions and approval prompts matter.
 
 ### 4. Making Changes with Context
@@ -95,15 +95,15 @@ The suggested workflow is to plan with Opus, then implement with Sonnet. Model n
 
 #### What fills the context window?
 
-- The video describes a **rough 200K-token window** for the models discussed. Its simplified breakdown estimates about **6K tokens for system instructions**, **8K for tool definitions**, and **33K reserved for automatic compaction**. This leaves roughly **150K for active work**, rounded from the remaining capacity.
+- Context-window capacity varies by model and setup. One illustrative estimate for a 200K-token window allocates about **6K tokens for system instructions**, **8K for tool definitions**, and **33K for automatic compaction**, leaving roughly **150K for active work**.
 - Active context also includes project guidance such as `CLAUDE.md`, the conversation so far, Claude’s replies, tool results, and any MCP-tool or skill definitions. Both input and output tokens count.
-- These figures are the presenter’s model and can vary by Claude model, version, and setup.
+- These figures are illustrative and can vary by Claude model, version, and setup.
 
 #### Why sessions and token use grow
 
 - The model does not carry conversation memory between turns by itself: each request needs the earlier conversation as context, along with the new message.
-- The presenter gives a **rough 6× rule of thumb**: a Claude reply may use about six times as many tokens as the user’s message. Replies, generated code, and tool output can therefore grow context quickly; this is an illustration, not a fixed ratio.
-- Keep **one feature per session**. In the video’s example, putting four features into one long session uses about four times the context of separate feature sessions, because old history is repeatedly included. Treat the comparison as illustrative.
+- A **rough 6× rule of thumb** estimates that a Claude reply may use about six times as many tokens as the user’s message. Replies, generated code, and tool output can therefore grow context quickly; this is an illustration, not a fixed ratio.
+- Keep **one feature per session**. Combining several features in one long session can use substantially more context than separate sessions because prior history is repeatedly included.
 - Sub-agents have separate context windows and return a summary to the main agent. Use them for isolated or parallel exploratory tasks.
 
 #### Checking, compacting, and resetting
@@ -112,9 +112,9 @@ The suggested workflow is to plan with Opus, then implement with Sonnet. Model n
 |---|---|
 | `/context` | Check how much of the context window is in use. |
 | `/compact` | Summarize earlier conversation to free context while keeping key information. The summary is not lossless. |
-| `/clear` | Clear the current conversation context. The video prefers starting a new session for a clean task boundary. |
+| `/clear` | Clear the current conversation context. Starting a new session is another way to establish a clean task boundary. |
 
-Claude Code may **auto-compact** as the context fills, using the reserved capacity to summarize the conversation. The video recommends checking context periodically and manually compacting proactively—around **70–75% usage**—at a safe point, rather than waiting for auto-compaction during important work. Repeated compactions also use the reserved capacity.
+Claude Code may **auto-compact** as the context fills, summarizing the conversation. Check context periodically and consider compacting proactively—around **70–75% usage**—at a safe point rather than waiting for auto-compaction during important work. Treat this threshold as a rough guideline; repeated compactions also use capacity.
 
 #### Good practices
 
@@ -122,8 +122,8 @@ Claude Code may **auto-compact** as the context fills, using the reserved capaci
 - Use clear, specific prompts instead of vague instructions.
 - Monitor `/context`; compact at a safe checkpoint, not in the middle of critical work.
 - Use sub-agents for independent, exploratory, or parallel tasks.
-- Avoid loading large, irrelevant files into context. The video mentions ignore-file support but notes it may not always be followed perfectly.
-- The presenter observes that responses can become less reliable as context gets crowded; treat the video’s token thresholds as guidance, not a guaranteed cutoff.
+- Avoid loading large, irrelevant files into context. Ignore-file support can help, but should not be treated as a perfect boundary.
+- Responses can become less reliable as context gets crowded; treat token thresholds as guidance, not a guaranteed cutoff.
 
 ### 6. Project Guidance with `CLAUDE.md`
 
@@ -154,18 +154,18 @@ The `.claude/` folder is Claude Code’s configuration “toolbox.” It can hol
 | Project `.claude/` | Applies to one repository; can contain team-shared project settings, commands, skills, and agents. Commit shared configuration when appropriate. |
 | Home `~/.claude/` | Applies across projects for that user; stores personal defaults and reusable tools. It stays on that machine and is not shared with teammates. |
 
-The video covers these instruction-file scopes:
+Instruction-file scopes include:
 
-1. **Project `CLAUDE.md`** — shared project guidance, usually in the repository root. The video says putting it in the project’s `.claude/` folder behaves the same.
-2. **Project `CLAUDE.local.md`** — private, project-specific guidance. The video says it is automatically Git-ignored, so it is not committed or shared.
+1. **Project `CLAUDE.md`** — shared project guidance, usually in the repository root. Project-level guidance can also be organized in the `.claude/` folder.
+2. **Project `CLAUDE.local.md`** — private, project-specific guidance. Check your ignore configuration to ensure it is not committed or shared.
 3. **User-level `~/.claude/CLAUDE.md`** — personal defaults, such as preferred tools, coding style, or general working habits, applied across projects.
 
 Use the project file for shared conventions, the local file for private project preferences, and the home-level file for preferences that apply everywhere.
 
 #### Folder-specific guidance for large projects
 
-- A subfolder can have its own `CLAUDE.md` for area-specific context, such as frontend, backend, or database conventions. The video explains that this guidance is used when Claude works in that area, rather than loaded for every task.
-- Keep the root file concise and split topic-specific guidance into `.claude/rules/` files (for example, coding style, testing, security, or API conventions). The video describes relevant rule files as being brought in when needed.
+- A subfolder can have its own `CLAUDE.md` for area-specific context, such as frontend, backend, or database conventions. This can keep guidance relevant to the files Claude is working with.
+- Keep the root file concise and split topic-specific guidance into `.claude/rules/` files (for example, coding style, testing, security, or API conventions). Rules can be scoped to relevant files and work.
 - You can also organize details in separate files and reference/import them from the main guidance instead of keeping everything in one long file.
 - These approaches reduce repeated or irrelevant context and make the guidance easier to maintain.
 
@@ -173,15 +173,15 @@ Use the project file for shared conventions, the local file for private project 
 
 - Start with `/init`, then remove generated details that are unnecessary or not useful. Commit shared project guidance and configuration with the project.
 - Keep `CLAUDE.md` focused on rules that apply broadly to the project. Mark an instruction as **important** only when it is truly critical.
-- The presenter recommends keeping the file under about **200 lines**; treat this as a rule of thumb, not a hard product limit. For each line, ask whether removing it could cause Claude to make a mistake. If not, consider removing it.
+- Keep the file under about **200 lines** as a rule of thumb, not a hard product limit. For each line, ask whether removing it could cause Claude to make a mistake. If not, consider removing it.
 - Treat the file as a living document: update it as features are added, remove outdated guidance, and periodically review it for drift.
 - If Claude repeatedly makes the same mistake, correct it and codify the rule in the appropriate guidance file rather than repeating the correction in every session.
 
 #### Auto memory and `/memory`
 
-- **Auto memory** lets Claude save useful project learnings, patterns, and preferences as work progresses, then reuse them in later sessions. The video’s example remembers that the project uses INR rather than USD.
-- The video shows project memory under `~/.claude/projects/<project>/memory/`, with a `MEMORY.md` file. It says only the first **200 lines** are loaded in a new session, so manage the file if it grows.
-- `/memory` opens memory options for viewing or editing project and user guidance, or opening the auto-memory folder. You can also ask Claude to update its memory with useful decisions from a completed session; the presenter says this is usually automatic.
+- **Auto memory** lets Claude save useful project learnings, patterns, and preferences as work progresses, then reuse them in later sessions—for example, remembering a project’s preferred currency.
+- Project memory is commonly stored under `~/.claude/projects/<project>/memory/`, with a `MEMORY.md` file. Only a limited portion may be loaded in a new session, so manage the file if it grows.
+- `/memory` opens memory options for viewing or editing project and user guidance, or opening the auto-memory folder. Claude may also save useful decisions from a completed session automatically; review memory to keep it accurate.
 - `CLAUDE.md` and auto memory both provide persistent context, but people curate `CLAUDE.md` while Claude primarily maintains auto memory. Review both so stale or incorrect notes do not carry forward.
 
 ### 7. Spec-Driven Development (SDD)
@@ -216,7 +216,7 @@ An ideal feature spec briefly covers:
 #### SDD workflow
 
 1. **Write and review the spec.** Keep it focused on the product need and expected behavior.
-2. **Create and review a technical design plan.** Translate the approved spec into an implementation approach: objective, technology stack, high-level frontend/backend/database architecture, data model, key technical decisions, functional flows, and relevant APIs. Examples in the video include React, FastAPI, and a relational database; choose technologies to fit the project.
+2. **Create and review a technical design plan.** Translate the approved spec into an implementation approach: objective, technology stack, high-level frontend/backend/database architecture, data model, key technical decisions, functional flows, and relevant APIs. Choose technologies to fit the project.
 3. **Break the plan into tasks.** For the sidebar example, work through data/models, backend endpoints, frontend UI, then integration. Tasks can be assigned or tracked separately.
 4. **Implement and validate.** Build from the reviewed plan, then check the result against the spec’s acceptance criteria. Tests can help verify requirements.
 
@@ -224,8 +224,8 @@ Keep the product spec separate from the technical design: the spec explains **wh
 
 #### Using SDD with Claude Code
 
-- Claude can draft the spec from a feature request (the presenter describes a future custom slash command), but the developer still reviews and approves it.
-- Claude can help turn the spec into a technical plan (the video points to Plan Mode), create implementation tasks, and assist with coding and tests. Review the plan and generated work at each stage.
+- Claude can draft a spec from a feature request, but the developer should review and approve it.
+- Claude can help turn the spec into a technical plan using Plan Mode, create implementation tasks, and assist with coding and tests. Review the plan and generated work at each stage.
 - The process is iterative with human checkpoints: **spec → review → technical plan → review → tasks → code → validate against spec**.
 
 #### SDD vs. vibe coding: trade-offs and fit
@@ -240,28 +240,28 @@ Keep the product spec separate from the technical design: the spec explains **wh
 
 #### Feature branch and GitHub workflow
 
-Start from the latest code and create a dedicated feature branch. Do the full SDD cycle on that branch. After implementation and validation, commit and push the changes, open a pull request (PR), merge it after review, then remove the feature branch and return to the updated main branch. The next video demonstrates this workflow in detail.
+Start from the latest code and create a dedicated feature branch. Do the full SDD cycle on that branch. After implementation and validation, commit and push the changes, open a pull request (PR), merge it after review, then remove the feature branch and return to the updated main branch. This keeps feature work isolated and makes the review, merge, and cleanup steps explicit.
 
 ### 8. Plan Mode, Extended Thinking, and Ultraplan
 
 #### From a spec to an implementation plan
 
 - The **spec** records the required behavior and constraints; the **implementation plan** translates those requirements into a technical sequence of changes based on the actual codebase.
-- In the video’s example, the spec describes the database schema, table columns and constraints, required database functions, files to update, implementation rules, and acceptance criteria. The plan then works out how to make those changes in the existing project.
-- Enter Plan Mode (the video demonstrates `Shift+Tab` twice or `/plan`; exact controls can vary by Claude Code version). Ask Claude to read the spec and relevant existing files, explore the codebase, and produce a detailed plan. You can ask it to save the plan to a project location such as `.claude/plans/`.
+- A spec may describe the database schema, table columns and constraints, required database functions, files to update, implementation rules, and acceptance criteria. The plan works out how to make those changes in the existing project.
+- Enter Plan Mode using the current interface or command available in your Claude Code version. Ask Claude to read the spec and relevant existing files, explore the codebase, and produce a detailed plan. You can ask it to save the plan to a project location such as `.claude/plans/`.
 - Plan Mode is intended for exploration and planning before coding: Claude reads the relevant project context and proposes changes without editing project files. Review the plan for missing requirements, unnecessary scope, file choices, and consistency with the project before approving implementation.
 - After approval, let Claude execute the plan, inspect the changes, run tests, and check each acceptance criterion against the spec. Iterate if anything is missing; a generated plan or a successful test run is not a substitute for human review.
 
 #### Extended thinking and effort level
 
-- **Extended thinking** gives Claude additional reasoning time before it responds. The video’s analogy is a scratchpad or whiteboard: reason through a complex task first, then present the result. The presenter recommends enabling it for planning because it can improve plan quality, while noting that it uses additional tokens.
-- **Effort level** controls how much reasoning effort Claude can spend. The video names **low, medium, high, and max** (and also mentions **auto**); higher effort can help with complicated, multi-file or architectural work, but can cost more and take longer. The video suggests medium-to-high for substantial planning and using max only for unusually difficult work.
-- Treat the exact controls and available levels as version/model-dependent. The video demonstrates `/config` for thinking mode and `/effort` for effort selection; check the current Claude Code interface and model support rather than assuming these commands or choices are unchanged.
-- Choosing a capable model also matters: the video recommends Opus for complex codebase exploration and planning, then a faster/lower-cost model such as Sonnet for implementation when appropriate. Balance expected quality against latency and usage cost.
+- **Extended thinking** gives Claude additional reasoning time before it responds. Think of it as a scratchpad or whiteboard: reason through a complex task first, then present the result. It can help with planning and difficult problems, while using additional tokens.
+- **Effort level** controls how much reasoning effort Claude can spend. Available options may include **low, medium, high, max**, or **auto**, depending on the model and version. Higher effort can help with complicated, multi-file, or architectural work, but can cost more and take longer. Use medium-to-high for substantial planning and reserve the maximum for unusually difficult work.
+- Treat the exact controls and available levels as version- and model-dependent; check the current Claude Code interface and model support.
+- Choosing a capable model also matters: use a stronger model for complex codebase exploration and planning, then a faster or lower-cost model for implementation when appropriate. Balance expected quality against latency and usage cost.
 
 #### Ultraplan
 
-- **Ultraplan** (`/ultraplan` in the video) is presented as a remote/cloud planning workflow for especially complex features. Rather than building the plan only in the local terminal session, Claude Code for the web prepares it in a cloud environment, where you can review and edit it.
+- **Ultraplan** is a remote/cloud planning workflow for especially complex features. Rather than building the plan only in the local terminal session, Claude Code for the web prepares it in a cloud environment, where you can review and edit it. Availability and the command or entry point may vary by version.
 - When satisfied, approve the plan and either send it back to the terminal for local implementation or continue with the available web workflow. Keep the same human review and spec-validation checkpoints as regular Plan Mode.
 - Use it when a feature needs unusually deep exploration or planning; for straightforward changes, regular Plan Mode is generally simpler. Availability, model details, and exact options may change over time.
 
@@ -274,14 +274,14 @@ Start from the latest code and create a dedicated feature branch. Do the full SD
 5. After merging, delete the **remote** feature branch in the PR interface if offered. Switch your local checkout to main and pull the latest remote main so it contains the merged work.
 6. Only then delete the **local** feature branch. This leaves your local main current and avoids losing unmerged work.
 
-The video’s short sequence is: **feature branch → spec → reviewed plan → implementation → validation → commit/push → PR → merge → update local main → delete feature branch**.
+The short sequence is: **feature branch → spec → reviewed plan → implementation → validation → commit/push → PR → merge → update local main → delete feature branch**.
 
 ### 9. Custom Slash Commands and a Repeatable Feature Workflow
 
 #### Why and where to use custom slash commands
 
 - A custom slash command is a saved, reusable prompt for a workflow you repeat. It helps avoid retyping instructions and makes a process more consistent; it does not replace reviewing the result.
-- The video stores commands as Markdown instructions in a commands folder. Project-scoped commands are available in that project and can be shared with the team; user-scoped commands are personal and reusable across projects.
+- Store custom commands as Markdown instructions in the supported commands folder. Project-scoped commands are available in that project and can be shared with the team; user-scoped commands are personal and reusable across projects.
 - Give each command a clear purpose, useful description, expected inputs, detailed steps, and only the tool access it needs. Test it on a safe development database and review any proposed writes. Folder conventions, permissions, and refresh behavior can vary by Claude Code version.
 
 #### Seeding development data
@@ -292,7 +292,7 @@ The video’s short sequence is: **feature branch → spec → reviewed plan →
 
 #### Generating a spec with `/create-spec`
 
-- The video’s **`/create-spec`** command takes a feature number and name, then researches the project before drafting a spec. It reads the project guidance, relevant application and database files, and existing specs so the new feature fits the architecture and numbering.
+- A **`/create-spec`** command can take a feature number and name, then research the project before drafting a spec. It can read project guidance, relevant application and database files, and existing specs so the new feature fits the architecture and numbering.
 - It checks whether the feature is already covered or complete, derives a consistent title/slug, and asks for clarification rather than guessing when key input is missing. The generated spec is saved in the project’s specs folder.
 - Treat the generated document as a draft: review its scope, user behavior, constraints, edge cases, and acceptance criteria, and correct it before implementation.
 
@@ -323,7 +323,7 @@ The sequence is: **reusable commands → feature branch → generated/reviewed s
 
 #### What a skill is and how it is organized
 
-- A skill is a folder containing a required **SKILL.md** file and, when needed, supporting resources. The video presents two common scopes: project skills under the project’s **.claude/skills/** folder, which can be shared with the team, and personal skills under **~/.claude/skills/**, which are available across that user’s projects.
+- A skill is a folder containing a required **SKILL.md** file and, when needed, supporting resources. Common scopes include project skills under the project’s **.claude/skills/** folder, which can be shared with the team, and personal skills under **~/.claude/skills/**, which are available across that user’s projects.
 - Each skill has its own folder. It contains **SKILL.md** and may also contain organized reference documents, scripts, templates, or other assets. Keep supporting material near the skill that uses it.
 - The top of **SKILL.md** has YAML front matter with a skill name and a clear description. The name identifies the skill; the description tells Claude what the skill does and when it is relevant, helping it select the right skill.
 - The Markdown body contains the actual workflow: task-specific instructions, standards, decision rules, expected inputs and outputs, pitfalls, and validation steps. It can link to supporting files using relative references instead of putting every detail into the main file.
@@ -353,10 +353,10 @@ This staged loading keeps large instructions and resources out of the active con
 
 #### Types and examples
 
-- **Built-in subagents:** the video highlights **Explore** for understanding a codebase, **Plan** for developing an implementation plan, and a **general-purpose** agent for read/write tasks.
+- **Built-in subagents:** **Explore** can help understand a codebase, **Plan** can develop an implementation plan, and a **general-purpose** agent can handle read/write tasks.
 - **Custom subagents:** tailored to a project or recurring role, such as codebase researcher, implementer, code reviewer, test runner, security reviewer, or web researcher.
 - **Scope:** user-level agents are reusable across that user's projects; project-level agents are intended for the current project.
-- **Real-world workflows:** delegate codebase exploration before planning; use separate agents for review and testing; or split independent feature work among agents. The video demonstrates planning and parallel work on separate profile-page components, and notes that parallel edits to the same file are a poor fit.
+- **Real-world workflows:** delegate codebase exploration before planning; use separate agents for review and testing; or split independent feature work among agents. Parallel edits to the same file are a poor fit because they can conflict.
 
 #### What can be configured for a custom subagent?
 
@@ -367,7 +367,7 @@ This staged loading keeps large instructions and resources out of the active con
 - **Skills:** decide which specialized skills it can use.
 - **How it is selected:** Claude may choose a suitable agent from its description, or you can request one explicitly.
 
-The video introduces these settings conceptually and defers the hands-on creation and detailed setup of custom agents to its follow-up video; it does not walk through a complete custom-agent configuration.
+Exact configuration fields and file locations can vary by Claude Code version; consult the current custom subagent documentation when creating one.
 
 ### 12. Claude Code and MCP
 
@@ -385,11 +385,11 @@ The video introduces these settings conceptually and defers the hands-on creatio
 - In Claude Code, use **`/mcp`** to see configured servers and their connection status, and to inspect available actions. After adding or changing a server, restart/reopen Claude Code if it does not appear; use the status or error details to troubleshoot.
 - Approve tool calls carefully. Give each server only the access it needs; keep tokens private, use narrow permissions, and revoke or rotate credentials if they are exposed.
 
-#### Integrations shown in the video
+#### Common integrations
 
-- **SQLite/database:** Add a compatible database MCP server and point it to the database file. The video first encounters a server that does not work with its local SQLite setup, then switches to one that does. Once connected, Claude can list tables, explain schemas, and answer questions such as total spending by category in natural language. Check database paths and permissions, and take care with write-capable tools.
-- **Figma:** Authenticate the Figma integration, provide a design link, and ask Claude to implement the design. The demo uses this workflow to build an analytics “coming soon” page, then checks the result. MCP helps bridge designer handoff and implementation; still compare the UI with the source design.
-- **GitHub:** Connect and authenticate the GitHub server, then verify it in **`/mcp`**. The demo asks about repositories, issues, and pull requests and shows that Claude can also take actions. Use a narrowly scoped token and review write actions—such as closing or merging a PR—before approving them.
+- **SQLite/database:** Add a compatible database MCP server and point it to the database file. Once connected, Claude can list tables, explain schemas, and answer questions such as total spending by category in natural language. Check database paths and permissions, and take care with write-capable tools.
+- **Figma:** Authenticate the Figma integration, provide a design link, and ask Claude to implement the design. MCP can bridge designer handoff and implementation; still compare the UI with the source design.
+- **GitHub:** Connect and authenticate the GitHub server, then verify it in **`/mcp`**. Claude can help with repositories, issues, and pull requests, and may be able to take actions. Use a narrowly scoped token and review write actions—such as closing or merging a PR—before approving them.
 
 #### Other useful MCP server categories
 
@@ -398,16 +398,15 @@ The video introduces these settings conceptually and defers the hands-on creatio
 - **Slack:** search messages or work with channels, subject to workspace permissions.
 - **Azure:** interact with selected cloud resources and services.
 
-These are examples of possible integrations, not all demonstrations from this video. Availability, transport, permissions, and setup vary by server; prefer trusted, maintained server documentation and grant only the access required.
+Availability, transport, permissions, and setup vary by server; prefer trusted, maintained server documentation and grant only the access required.
 
 ### 13. Hooks in Claude Code
 
 #### LLM, harness, and why hooks matter
 
 - An **LLM (large language model)** interprets a request and proposes the next response or action. Its output is probabilistic: the same prompt can lead to different choices, and it can misunderstand, hallucinate, or recommend an unsafe operation.
-- A **coding harness** is the surrounding software that gives the model tools and context, executes tool calls, manages permissions and session state, and returns results. Claude Code is a harness built around an LLM; the model alone does not read or edit project files.It controls the raw power of LLM.
-- The video’s **horse-and-carriage** analogy: an LLM has raw power, while the harness is the structured equipment that channels it into useful work. Its **brain-and-body** analogy treats the LLM as the brain that reasons and proposes actions, and the harness as the body/nervous system that carries them out.
-- Its **boss-and-employee** analogy describes the LLM as a boss assigning work and the harness as an obedient employee executing instructions. The risk is that the harness may faithfully carry out an incorrect or dangerous instruction. Hooks add predictable checks and actions at defined points.
+- A **coding harness** is the surrounding software that gives the model tools and context, executes tool calls, manages permissions and session state, and returns results. Claude Code is a harness built around an LLM; the model alone does not read or edit project files. The harness channels the model's capabilities into useful work.
+- Three analogies help explain the relationship: **horse-and-carriage** (raw power guided by structure), **brain-and-body** (the LLM reasons and proposes actions while the harness carries them out), and **boss-and-employee** (the harness may execute an incorrect instruction unless safeguards intervene). Hooks add predictable checks and actions at defined points.
 - Written project instructions (such as `CLAUDE.md`) guide the model, but are not a deterministic enforcement mechanism. Hooks let developers run predefined logic in response to lifecycle events, making selected rules enforceable regardless of the model's intentions.
 
 #### Prompt-to-action flow and the agent loop
@@ -440,15 +439,47 @@ These are examples of possible integrations, not all demonstrations from this vi
 - **Event:** selects when the hook is eligible to run, such as `PreToolUse` or `PostToolUse`.
 - **Matcher:** narrows the event to relevant tools or conditions—for example, only match `Bash` calls for a command-safety check, or `Write`/`Edit` calls for formatting. Without a suitable matcher, a hook may run too often.
 - **Command/action:** specifies what Claude Code runs when the event and matcher apply, such as a script that formats code or checks a command before execution. The script can use the event input and, for supported pre-tool hooks, allow or block the proposed tool call.
-- In the video's database-protection demo, a `PreToolUse` hook matches shell commands, checks for an attempt to delete the database, and blocks that operation before execution. Its formatter example runs after write/edit operations.
+- For example, a `PreToolUse` hook can match shell commands, check for an attempt to delete a database, and block that operation before execution. A formatter hook can run after write/edit operations.
 - A hook is a safeguard, not a substitute for backups, permissions, or review. Test hooks safely, keep matchers narrow, and verify event behavior for your installed version.
+
+### 14. Claude Code Plugins 
+
+#### Why plugins are useful: a team example
+
+- Imagine Rahul, a senior data scientist at a fintech company who builds credit-risk models. He has personalized Claude Code around his specialist workflow, but teammates cannot easily reproduce it by manually copying instructions and configuration.
+- Rahul's workflow combines domain-specific **EDA** and **feature-engineering skills**, a reusable **model-evaluation slash command**, **hooks** that flag risky data-science practices, and an **MCP connection** to the company's experiment tracker.
+- Asking each teammate to copy skills, hook files, commands, and MCP configuration by hand is repetitive and error-prone. A plugin packages the workflow so it can be shared and installed as one unit, helping teammates start with consistent tools and practices.
+
+#### What a plugin is
+
+- A Claude Code plugin is a **folder/package of reusable components** that can be installed and shared together. It can bundle skills, custom slash commands, hooks, MCP server configuration, and agents.
+- Plugins let a specialist or team distribute a repeatable, customized Claude Code workflow instead of asking every person to assemble and maintain each piece separately.
+- Components can still be used individually; the plugin is useful when several pieces need to travel together or be installed consistently across projects/teammates.
+
+#### Plugin folder structure
+
+- The plugin root contains a **`.claude-plugin/`** directory with the required **`plugin.json`** manifest. The manifest identifies the plugin and can provide metadata such as its name, version, description, author, repository, and license. Without the manifest, it is not recognized as a valid plugin.
+- Component folders/files sit alongside `.claude-plugin/` at the plugin root. Common locations include **`skills/`** for skill folders, **`hooks/`** for hook files, **`commands/`** for custom slash commands, **`.mcp.json`** for MCP server configuration, and **`agents/`** for subagent definitions.
+- Keep each component's own files in its relevant folder; the manifest describes the package, while the component files define what it adds to Claude Code.
+
+#### Marketplaces: discovering and installing plugins
+
+- A **marketplace** is a catalog that lists plugins and where to obtain them. A plugin is an installable package; a marketplace helps people discover and install one or more plugins.
+- A marketplace can be hosted in a Git repository and described by **`.claude-plugin/marketplace.json`**, which identifies the marketplace and its plugin entries. The marketplace catalog is separate from each plugin's own files and manifest.
+- Claude Code provides Anthropic's official marketplace. Organizations and individuals can also publish **third-party marketplaces** for their teams or communities. Third-party sources must be added to Claude Code before their plugins can be discovered or installed.
+- In a Claude Code session, open **`/plugin`** to browse the **Discover**, **Installed**, and **Marketplaces** areas. Add a marketplace through the UI or with **`/plugin marketplace add <source>`**; sources may include a GitHub repository, another Git repository, a local marketplace, or a hosted `marketplace.json`.
+- After adding a marketplace, find a plugin in Discover and review what it provides before installing. The plugin may add skills, agents, hooks, MCP servers, or other components. Choose the appropriate install scope: user, project, or local.
+- Review the source and permissions before installing third-party plugins. Plugins can execute hooks or connect to external services, so treat them like software dependencies and install only from sources you trust.
+
+The general flow is: **choose a marketplace → add it if needed → discover and review a plugin → select an install scope → install and verify it**.
+
 
 
 ## Main Takeaway
 
 Use Claude Code as a capable assistant—not an unchecked autopilot: provide relevant context, make requests precise, review its work, and verify changes before sharing them.
 
-### Source Videos
+### Further References
 
 1. [Learn AI Coding the Right Way (No Vibe Coding)](https://youtu.be/K_KIQA849cs)
 2. [How to Setup Claude Code on your System](https://youtu.be/YjLF6jTyAVk)
@@ -463,3 +494,4 @@ Use Claude Code as a capable assistant—not an unchecked autopilot: provide rel
 11. [Claude SubAgents: Solve Context & Token Cost Problems](https://www.youtube.com/watch?v=aZCU_wTXwfo)
 12. [Claude + MCP Explained](https://www.youtube.com/watch?v=Q38npqiDxMI)
 13. [Hooks in Claude Code — Full Theory + Practical Use](https://www.youtube.com/watch?v=oo1oADOiVmM)
+14. [Claude Code Plugins and Notes](https://www.youtube.com/watch?v=4lfcbeihdJk)
