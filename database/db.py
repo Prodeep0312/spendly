@@ -202,3 +202,17 @@ def update_expense(expense_id, amount, category, date, description):
         conn.commit()
     finally:
         conn.close()
+
+
+def delete_expense(expense_id):
+    """Delete the expense row with the given id.
+
+    Uses a parameterized DELETE query. Returns nothing.
+    Ownership verification is the caller's responsibility.
+    """
+    conn = get_db()
+    try:
+        conn.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
+        conn.commit()
+    finally:
+        conn.close()

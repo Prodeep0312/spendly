@@ -236,7 +236,7 @@
 .actions-col {
     white-space: nowrap;
     text-align: center;
-    width: 70px;
+    min-width: 110px;
 }
 
 /* Edit link in the transaction table — overrides style.css a {color:inherit} */
@@ -250,6 +250,32 @@
 
 .table-link:hover {
     color: var(--ink);
+}
+
+/* Delete button — mirrors .table-link but uses danger colour */
+.btn-delete {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--danger);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-family: var(--font-body);
+    padding: 0;
+}
+
+.btn-delete:hover {
+    color: var(--ink);
+}
+
+/* Separator between Edit and Delete actions */
+.action-sep {
+    color: var(--ink-faint);
+    margin: 0 0.25rem;
+    font-size: 0.75rem;
+    user-select: none;
 }
 
 /* ------------------------------------------------------------------ */
