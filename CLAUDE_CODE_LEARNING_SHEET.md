@@ -1,6 +1,6 @@
 # Claude Code: Learning Sheet
 
-## Key Concepts from Videos 1–11
+## Key Concepts from Videos 1–13
 
 **A concise guide to using Claude Code for structured, AI-assisted software development.**  
 Based on CampusX’s *Agentic Coding using Claude Code* playlist.
@@ -369,6 +369,80 @@ This staged loading keeps large instructions and resources out of the active con
 
 The video introduces these settings conceptually and defers the hands-on creation and detailed setup of custom agents to its follow-up video; it does not walk through a complete custom-agent configuration.
 
+### 12. Claude Code and MCP
+
+#### What MCP is and why it helps
+
+- **MCP (Model Context Protocol)** is an open standard for connecting AI clients such as Claude Code to external tools, services, and data sources through a consistent interface.
+- Before a standard protocol, each app or service needed its own custom integration. MCP reduces that one-off work: connect a compatible server, then Claude can use the tools it exposes from the conversation.
+- MCP extends Claude Code beyond its built-in capabilities—for example, querying a database, reading a Figma design, or working with GitHub repositories, issues, and pull requests.
+
+#### Adding and checking servers
+
+- Run the server's setup instructions from a terminal. `claude mcp add` is the CLI entry point; the exact options depend on whether the server is a remote URL or a local process. Use the current server documentation for its endpoint, launch command, and authentication steps.
+- Common forms are `claude mcp add --transport http <name> <server-url>` for a remote server and `claude mcp add --transport stdio <name> -- <launch-command> [args]` for a local server. The database example needs the correct local SQLite file path; GitHub and Figma setup must follow their current authentication and server instructions rather than assuming one universal command.
+- Choose the appropriate scope: local for your current setup, project when the team should share the configuration, or user when you want it available across your projects. Avoid adding credentials to shared project configuration.
+- In Claude Code, use **`/mcp`** to see configured servers and their connection status, and to inspect available actions. After adding or changing a server, restart/reopen Claude Code if it does not appear; use the status or error details to troubleshoot.
+- Approve tool calls carefully. Give each server only the access it needs; keep tokens private, use narrow permissions, and revoke or rotate credentials if they are exposed.
+
+#### Integrations shown in the video
+
+- **SQLite/database:** Add a compatible database MCP server and point it to the database file. The video first encounters a server that does not work with its local SQLite setup, then switches to one that does. Once connected, Claude can list tables, explain schemas, and answer questions such as total spending by category in natural language. Check database paths and permissions, and take care with write-capable tools.
+- **Figma:** Authenticate the Figma integration, provide a design link, and ask Claude to implement the design. The demo uses this workflow to build an analytics “coming soon” page, then checks the result. MCP helps bridge designer handoff and implementation; still compare the UI with the source design.
+- **GitHub:** Connect and authenticate the GitHub server, then verify it in **`/mcp`**. The demo asks about repositories, issues, and pull requests and shows that Claude can also take actions. Use a narrowly scoped token and review write actions—such as closing or merging a PR—before approving them.
+
+#### Other useful MCP server categories
+
+- **Docker:** inspect or manage containers and related development environments.
+- **Jira:** read or update issues and project work.
+- **Slack:** search messages or work with channels, subject to workspace permissions.
+- **Azure:** interact with selected cloud resources and services.
+
+These are examples of possible integrations, not all demonstrations from this video. Availability, transport, permissions, and setup vary by server; prefer trusted, maintained server documentation and grant only the access required.
+
+### 13. Hooks in Claude Code
+
+#### LLM, harness, and why hooks matter
+
+- An **LLM (large language model)** interprets a request and proposes the next response or action. Its output is probabilistic: the same prompt can lead to different choices, and it can misunderstand, hallucinate, or recommend an unsafe operation.
+- A **coding harness** is the surrounding software that gives the model tools and context, executes tool calls, manages permissions and session state, and returns results. Claude Code is a harness built around an LLM; the model alone does not read or edit project files.It controls the raw power of LLM.
+- The video’s **horse-and-carriage** analogy: an LLM has raw power, while the harness is the structured equipment that channels it into useful work. Its **brain-and-body** analogy treats the LLM as the brain that reasons and proposes actions, and the harness as the body/nervous system that carries them out.
+- Its **boss-and-employee** analogy describes the LLM as a boss assigning work and the harness as an obedient employee executing instructions. The risk is that the harness may faithfully carry out an incorrect or dangerous instruction. Hooks add predictable checks and actions at defined points.
+- Written project instructions (such as `CLAUDE.md`) guide the model, but are not a deterministic enforcement mechanism. Hooks let developers run predefined logic in response to lifecycle events, making selected rules enforceable regardless of the model's intentions.
+
+#### Prompt-to-action flow and the agent loop
+
+1. The user submits a prompt to Claude Code, the harness.
+2. The harness sends the prompt and relevant context to the LLM hosted on Anthropic's servers.
+3. The LLM reasons and may return a structured tool call (for example, read a file, edit code, or run a command).
+4. The harness processes the tool call, applies permission checks and any matching hooks, executes allowed tools, and sends their results back to the LLM.
+5. The model may request more tools, so this repeats until it returns a final response. This repeated model → tool → result cycle is the **agent loop**.
+
+#### Session lifecycle and hook events
+
+- A **session lifecycle** is the span from starting Claude Code to ending the session. It can contain multiple user prompts, each with its own agent loop.
+- A simplified flow is **session starts → user submits prompt → agent loop runs → task finishes → user submits another prompt or ends the session**.
+- Hooks attach to named lifecycle events. Common examples include `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`, subagent start/stop, and `SessionEnd`. `PreToolUse` occurs before a tool runs; `PostToolUse` occurs after a successful call. The full event list depends on the Claude Code version and is documented in the Hooks reference.
+
+#### What a hook is and common uses
+
+- A **hook** is programmer-defined automation—commonly a shell command or script—that Claude Code runs automatically when a configured event occurs and its conditions match. Depending on the hook type and event, it can inspect event data, perform an action, or influence whether an operation proceeds.
+- **Formatting:** run a formatter after code edits so style remains consistent across files and sessions.
+- **Linting and quality checks:** detect suspicious patterns, unused imports, undefined variables, or unreachable code.
+- **Safety:** block destructive shell commands or prevent edits/deletion of protected files such as a database or `.env`.
+- **Notifications:** notify you when a long task finishes.
+- **Telemetry:** record lifecycle or subagent events for monitoring and workflow dashboards.
+- **Workflow automation:** run repeatable setup or project-specific actions at session start or another relevant event.
+
+#### Hook configuration: event, matcher, and command
+
+- Hooks are configured in JSON settings, commonly the project's **`.claude/settings.json`** or a user-level Claude Code settings file. Project settings can be shared with the project; keep personal settings and secrets out of shared configuration.
+- **Event:** selects when the hook is eligible to run, such as `PreToolUse` or `PostToolUse`.
+- **Matcher:** narrows the event to relevant tools or conditions—for example, only match `Bash` calls for a command-safety check, or `Write`/`Edit` calls for formatting. Without a suitable matcher, a hook may run too often.
+- **Command/action:** specifies what Claude Code runs when the event and matcher apply, such as a script that formats code or checks a command before execution. The script can use the event input and, for supported pre-tool hooks, allow or block the proposed tool call.
+- In the video's database-protection demo, a `PreToolUse` hook matches shell commands, checks for an attempt to delete the database, and blocks that operation before execution. Its formatter example runs after write/edit operations.
+- A hook is a safeguard, not a substitute for backups, permissions, or review. Test hooks safely, keep matchers narrow, and verify event behavior for your installed version.
+
 
 ## Main Takeaway
 
@@ -387,3 +461,5 @@ Use Claude Code as a capable assistant—not an unchecked autopilot: provide rel
 9. [Claude Code Custom Slash Commands | Stop Repeating Prompts](https://www.youtube.com/watch?v=ep2P9hvmvzY)
 10. [Claude Code Skills: Full Guide](https://www.youtube.com/watch?v=JN7QCdvJwwM)
 11. [Claude SubAgents: Solve Context & Token Cost Problems](https://www.youtube.com/watch?v=aZCU_wTXwfo)
+12. [Claude + MCP Explained](https://www.youtube.com/watch?v=Q38npqiDxMI)
+13. [Hooks in Claude Code — Full Theory + Practical Use](https://www.youtube.com/watch?v=oo1oADOiVmM)

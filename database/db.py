@@ -170,3 +170,35 @@ def add_expense(user_id, amount, category, date, description):
         return cur.lastrowid
     finally:
         conn.close()
+
+
+def get_expense_by_id(expense_id):
+    """Return the expenses row for *expense_id*, or None if not found.
+
+    Uses SELECT * so the caller receives user_id for ownership verification.
+    """
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT * FROM expenses WHERE id = ?", (expense_id,)
+        ).fetchone()
+    finally:
+        conn.close()
+
+
+def update_expense(expense_id, amount, category, date, description):
+    """Update amount, category, date, and description for the given expense id.
+
+    user_id is intentionally excluded from the SET clause — a form submission
+    must never change the owner of an expense.
+    """
+    conn = get_db()
+    try:
+        conn.execute(
+            "UPDATE expenses SET amount = ?, category = ?, date = ?, "
+            "description = ? WHERE id = ?",
+            (amount, category, date, description, expense_id),
+        )
+        conn.commit()
+    finally:
+        conn.close()
