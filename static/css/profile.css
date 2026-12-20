@@ -233,6 +233,25 @@
     font-variant-numeric: tabular-nums;
 }
 
+.actions-col {
+    white-space: nowrap;
+    text-align: center;
+    width: 70px;
+}
+
+/* Edit link in the transaction table — overrides style.css a {color:inherit} */
+.table-link {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.table-link:hover {
+    color: var(--ink);
+}
+
 /* ------------------------------------------------------------------ */
 /* Category badges                                                     */
 /* ------------------------------------------------------------------ */
