@@ -80,7 +80,7 @@ def get_summary_stats(user_id, start_date=None, end_date=None):
 def get_recent_transactions(user_id, limit=10, start_date=None, end_date=None):
     """Return a newest-first list of a user's transactions.
 
-    Each item: {date, description, category, amount}. Empty user -> [].
+    Each item: {id, date, description, category, amount}. Empty user -> [].
     When start_date/end_date are both None the most recent `limit` rows are
     returned (original behaviour). When either date is supplied all matching
     rows are returned with no LIMIT.
@@ -88,7 +88,7 @@ def get_recent_transactions(user_id, limit=10, start_date=None, end_date=None):
     conn = get_db()
     try:
         sql = (
-            "SELECT date, description, category, amount FROM expenses "
+            "SELECT id, date, description, category, amount FROM expenses "
             "WHERE user_id = ?"
         )
         params = [user_id]
@@ -108,6 +108,7 @@ def get_recent_transactions(user_id, limit=10, start_date=None, end_date=None):
         rows = conn.execute(sql, params).fetchall()
         return [
             {
+                "id": row["id"],
                 "date": datetime.fromisoformat(row["date"]).strftime("%b %d, %Y"),
                 "description": row["description"],
                 "category": row["category"],

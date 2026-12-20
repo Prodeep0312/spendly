@@ -2,9 +2,14 @@ import os
 import sqlite3
 from datetime import datetime
 
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, abort
 
-from database.db import init_db, seed_db, create_user, get_user_by_email, add_expense as insert_expense
+from database.db import (
+    init_db, seed_db, create_user, get_user_by_email,
+    add_expense as insert_expense,
+    get_expense_by_id,
+    update_expense,
+)
 from database.queries import (
     get_user_profile,
     get_summary_stats,
@@ -214,9 +219,67 @@ def add_expense():
     return redirect(url_for("profile"))
 
 
-@app.route("/expenses/<int:id>/edit")
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
 def edit_expense(id):
-    return "Edit expense — coming in Step 8"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    expense = get_expense_by_id(id)
+    if expense is None:
+        abort(404)
+    if expense["user_id"] != session["user_id"]:
+        abort(403)
+
+    if request.method == "GET":
+        return render_template(
+            "expense_edit.html",
+            categories=CATEGORIES,
+            expense_id=id,
+            amount=expense["amount"],
+            category=expense["category"],
+            date=expense["date"],
+            description=expense["description"] or "",
+        )
+
+    # ---- POST: validate then update ----
+    raw_amount   = request.form.get("amount",      "").strip()
+    raw_category = request.form.get("category",    "").strip()
+    raw_date     = request.form.get("date",        "").strip()
+    raw_desc     = request.form.get("description", "").strip()
+
+    description = raw_desc if raw_desc else None
+
+    def _form_error(msg):
+        return render_template(
+            "expense_edit.html",
+            categories=CATEGORIES,
+            expense_id=id,
+            error=msg,
+            amount=raw_amount,
+            category=raw_category,
+            date=raw_date,
+            description=raw_desc,
+        )
+
+    # Amount: must be a positive float
+    try:
+        amount = float(raw_amount)
+        if amount <= 0:
+            raise ValueError
+    except (ValueError, TypeError):
+        return _form_error("Amount must be a number greater than 0.")
+
+    # Category: must be one of the seven fixed values
+    if raw_category not in CATEGORIES:
+        return _form_error("Please select a valid category.")
+
+    # Date: reuse existing _parse_date() helper
+    parsed_date = _parse_date(raw_date)
+    if parsed_date is None:
+        return _form_error("Please enter a valid date.")
+
+    update_expense(id, amount, raw_category, parsed_date, description)
+    return redirect(url_for("profile"))
 
 
 @app.route("/expenses/<int:id>/delete")
